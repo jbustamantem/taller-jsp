@@ -1,0 +1,21 @@
+# Directorio de compilación Maven
+target/
+
+# Archivos compilados Java
+*.class
+
+# IDEs — IntelliJ IDEA
+.idea/
+*.iml
+
+# IDEs — Eclipse
+.classpath
+.project
+.settings/
+
+# Logs
+*.log
+
+# Archivos WAR (el generado por Maven se excluye del control de versiones;
+# el artefacto final se produce con `mvn package` y se despliega vía Docker)
+*.war
