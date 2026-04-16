@@ -1,0 +1,54 @@
+# =============================================================================
+# docker-compose.yml — tallerJSP
+# Orquestación del contenedor de la aplicación web didáctica tallerJSP.
+#
+# Uso:
+#   Ejecutar desde dentro de la carpeta tallerjsp/:
+#     docker-compose up --build      # construye la imagen y levanta el servicio
+#     docker-compose up -d           # levanta en segundo plano (detached)
+#     docker-compose down            # detiene y elimina el contenedor
+#
+# La aplicación quedará disponible en: http://localhost:8080/tallerJSP
+# =============================================================================
+
+# Versión del formato de docker-compose.
+# La versión 3.8 es compatible con Docker Engine 19.03+ y Docker Compose 1.25+.
+version: "3.8"
+
+# -----------------------------------------------------------------------------
+# Servicios: cada entrada define un contenedor independiente.
+# En este taller solo tenemos un servicio: la aplicación tallerJSP.
+# -----------------------------------------------------------------------------
+services:
+
+  # ---------------------------------------------------------------------------
+  # Servicio: tallerjsp
+  # Contiene Apache Tomcat 10.1 con la aplicación tallerJSP desplegada.
+  # ---------------------------------------------------------------------------
+  tallerjsp:
+
+    # build: indica a Docker Compose cómo construir la imagen del servicio.
+    # context: "." significa que el contexto de build es la carpeta actual
+    # (tallerjsp/), donde se encuentra el Dockerfile.
+    # Todas las rutas dentro del Dockerfile son relativas a este contexto.
+    build:
+      context: .
+
+    # image: nombre y etiqueta que se asignará a la imagen construida.
+    # Permite referenciarla con "docker run tallerjsp:latest" directamente.
+    image: tallerjsp:latest
+
+    # container_name: nombre fijo del contenedor en ejecución.
+    # Facilita la identificación en "docker ps" y en los logs.
+    container_name: tallerjsp-app
+
+    # ports: mapeo de puertos entre el host y el contenedor.
+    # Formato: "PUERTO_HOST:PUERTO_CONTENEDOR"
+    # El puerto 8080 del host se redirige al puerto 8080 de Tomcat.
+    ports:
+      - "8080:8080"
+
+    # restart: política de reinicio automático del contenedor.
+    # "unless-stopped" reinicia el contenedor si falla o si Docker se reinicia,
+    # pero NO lo reinicia si fue detenido manualmente con "docker-compose down".
+    restart: unless-stopped
