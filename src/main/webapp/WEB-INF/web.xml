@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    web.xml — Descriptor de despliegue de la aplicación tallerJSP
+    ================================================================
+    Este archivo configura el comportamiento del contenedor de Servlets
+    (Apache Tomcat 10.1). Define metadatos de la aplicación, la gestión
+    de sesiones HTTP y las páginas de bienvenida.
+
+    En Jakarta EE 10 / Servlet 6.0, muchas configuraciones que antes
+    requerían web.xml ahora pueden hacerse con anotaciones Java
+    (@WebServlet, @WebFilter, @WebListener). Sin embargo, web.xml sigue
+    siendo necesario para configuraciones globales como el timeout de
+    sesión y las páginas de bienvenida.
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <!-- ============================================================
+         Metadatos de la aplicación
+         ============================================================
+         display-name: nombre visible en la consola de administración
+                       de Tomcat y en herramientas de monitoreo.
+         description:  descripción legible del propósito de la app.
+    -->
+    <display-name>tallerJSP</display-name>
+    <description>Taller Didáctico de JSP — Aplicación web bancaria</description>
+
+    <!-- ============================================================
+         Configuración de sesión HTTP
+         ============================================================
+         session-timeout: tiempo máximo de inactividad (en minutos)
+         antes de que el contenedor invalide automáticamente la sesión.
+
+         Valor: 30 minutos — estándar para aplicaciones bancarias.
+         Un valor de -1 significa sesión sin expiración (no recomendado
+         para aplicaciones con datos sensibles).
+
+         Nota: Este timeout es de inactividad, no de duración total.
+         Cada petición del usuario reinicia el contador.
+    -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <!-- ============================================================
+         Páginas de bienvenida
+         ============================================================
+         Cuando el usuario accede a la raíz del contexto
+         (http://localhost:8080/tallerJSP/), Tomcat busca en orden
+         los archivos listados aquí y redirige al primero que encuentre.
+
+         "login" apunta al LoginServlet mapeado en @WebServlet("/login"),
+         que muestra el formulario de inicio de sesión.
+    -->
+    <welcome-file-list>
+        <welcome-file>login</welcome-file>
+    </welcome-file-list>
+
+</web-app>
