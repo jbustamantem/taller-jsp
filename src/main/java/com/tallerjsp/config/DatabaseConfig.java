@@ -5,10 +5,12 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import org.h2.jdbcx.JdbcDataSource;
+import org.h2.tools.RunScript;
 
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -229,11 +231,12 @@ public class DatabaseConfig implements ServletContextListener {
     // -------------------------------------------------------------------------
 
     /**
-     * Lee y ejecuta un script SQL desde el classpath.
+     * Lee y ejecuta un script SQL desde el classpath usando {@link RunScript} de H2.
      *
-     * <p>El script se divide por el delimitador {@code ;} y cada sentencia
-     * se ejecuta individualmente. Las líneas vacías y los comentarios SQL
-     * ({@code --}) se ignoran para evitar errores de sintaxis.</p>
+     * <p>Se usa {@code org.h2.tools.RunScript} en lugar de un parser manual porque
+     * maneja correctamente comentarios SQL ({@code --} y {@code /* ... *\/}),
+     * sentencias multi-línea y el delimitador {@code ;} sin necesidad de
+     * pre-procesar el texto del script.</p>
      *
      * <p>Los scripts deben estar ubicados en {@code src/main/resources/} para
      * que Maven los incluya en el classpath del WAR bajo {@code WEB-INF/classes/}.</p>
@@ -256,40 +259,12 @@ public class DatabaseConfig implements ServletContextListener {
                 );
             }
 
-            // Leer el contenido completo del script como String UTF-8
-            String sqlContent = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-
-            // Ejecutar cada sentencia SQL individualmente.
-            // H2 no soporta ejecutar múltiples sentencias en una sola llamada a execute(),
-            // por lo que dividimos por ';' y ejecutamos cada una por separado.
+            // RunScript.execute() de H2 parsea y ejecuta el script completo,
+            // manejando correctamente comentarios (-- y /* */), sentencias
+            // multi-línea y el delimitador ; sin necesidad de procesamiento manual.
             try (Connection conn = ds.getConnection();
-                 Statement stmt = conn.createStatement()) {
-
-                String[] statements = sqlContent.split(";");
-                for (String sql : statements) {
-                    // Limpiar la sentencia: eliminar espacios, saltos de línea y comentarios
-                    String trimmed = sql.trim();
-
-                    // Ignorar sentencias vacías o que solo contienen comentarios
-                    if (trimmed.isEmpty() || trimmed.startsWith("--")) {
-                        continue;
-                    }
-
-                    // Filtrar líneas de comentario dentro de sentencias multi-línea
-                    // y reconstruir solo las líneas que no son comentarios puros
-                    StringBuilder cleanSql = new StringBuilder();
-                    for (String line : trimmed.split("\n")) {
-                        String trimmedLine = line.trim();
-                        if (!trimmedLine.isEmpty() && !trimmedLine.startsWith("--")) {
-                            cleanSql.append(line).append("\n");
-                        }
-                    }
-
-                    String finalSql = cleanSql.toString().trim();
-                    if (!finalSql.isEmpty()) {
-                        stmt.execute(finalSql);
-                    }
-                }
+                 InputStreamReader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
+                RunScript.execute(conn, reader);
             }
         }
     }

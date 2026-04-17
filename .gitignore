@@ -19,3 +19,6 @@ target/
 # Archivos WAR (el generado por Maven se excluye del control de versiones;
 # el artefacto final se produce con `mvn package` y se despliega vía Docker)
 *.war
+
+# PDFs generados localmente
+*.pdf
